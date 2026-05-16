@@ -1,0 +1,23 @@
+{
+  "id": "programming/python-class",
+  "title": "Python 类与对象",
+  "description": "类的定义与实例化",
+  "source": "@site/docs/programming/python-class.md",
+  "sourceDirName": "programming",
+  "slug": "/programming/python-class",
+  "permalink": "/docs/programming/python-class",
+  "draft": false,
+  "unlisted": false,
+  "tags": [],
+  "version": "current",
+  "frontMatter": {},
+  "sidebar": "tutorialSidebar",
+  "previous": {
+    "title": "C++ 核心技能",
+    "permalink": "/docs/programming/cpp-core"
+  },
+  "next": {
+    "title": "Python 重要库",
+    "permalink": "/docs/programming/python-libraries"
+  }
+}

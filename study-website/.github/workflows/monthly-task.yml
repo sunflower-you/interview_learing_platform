@@ -1,0 +1,322 @@
+name: Monthly Summary & Review
+
+on:
+  # ========================================
+  # 月回顾：每月15号和最后一天
+  # 月汇总：每月1号汇总前一个月
+  # ========================================
+  schedule:
+    - cron: '30 13 15 * *'  # 每月15号 早上5:30
+    - cron: '30 13 28 * *'  # 每月28号（假设月尾）早上5:30
+    - cron: '30 13 1 * *'   # 每月1号 早上5:30
+
+  workflow_dispatch:
+
+jobs:
+  monthly-review:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Generate monthly review
+        id: review
+        run: |
+          python3 << 'EOF'
+          import json
+          import os
+          import random
+          from datetime import datetime, timedelta
+          import calendar
+
+          review_rewards = {
+              "great": [
+                  "📚 半个多月的努力，你已经在路上！",
+                  "💪 持续学习是最强的竞争力！",
+                  "🌟 积累的力量是惊人的！",
+                  "⭐️ 你是最棒的！"
+              ],
+              "good": [
+                  "📈 稳步前进就是最好的状态！",
+                  "💪 保持节奏，继续加油！",
+                  "🌱 每天进步一点点！"
+              ],
+              "normal": [
+                  "💪 回顾是为了更好地前进！",
+                  "📚 重要的是你在路上！",
+                  "🌈 每一步都算数！"
+              ]
+          }
+
+          today = datetime.now()
+          day = today.day
+
+          # 判断是月中还是月尾
+          is_midmonth = day == 15
+          is_monthend = day >= 28
+
+          # 当月范围
+          month_start = today.replace(day=1)
+          _, last_day = calendar.monthrange(today.year, today.month)
+          month_end = today.replace(day=last_day)
+
+          # 读取进度
+          progress_file = "docs/_progress.json"
+          month_data = {}
+
+          if os.path.exists(progress_file):
+              try:
+                  with open(progress_file, 'r', encoding='utf-8') as f:
+                      all_data = json.load(f)
+                      for date_str, record in all_data.items():
+                          if month_start.strftime('%Y-%m') in date_str:
+                              month_data[date_str] = record
+              except:
+                  pass
+
+          # 计算本月数据
+          total_rate = 0
+          days_recorded = 0
+
+          for date_str, record in month_data.items():
+              total_rate += record.get('completion_rate', 0)
+              days_recorded += 1
+
+          avg_rate = total_rate / days_recorded if days_recorded > 0 else 0
+
+          # 生成周统计
+          week_stats = {}
+          for date_str, record in month_data.items():
+              date = datetime.strptime(date_str, '%Y-%m-%d')
+              week = (date.day - 1) // 7 + 1
+              if week not in week_stats:
+                  week_stats[week] = {'total': 0, 'count': 0}
+              week_stats[week]['total'] += record.get('completion_rate', 0)
+              week_stats[week]['count'] += 1
+
+          week_details = []
+          for week in sorted(week_stats.keys()):
+              data = week_stats[week]
+              avg = data['total'] / data['count'] if data['count'] > 0 else 0
+              bar = "▓" * int(avg * 10) + "░" * (10 - int(avg * 10))
+              week_details.append(f"  第{week}周: {bar} {int(avg*100)}%")
+
+          # 奖励
+          if avg_rate >= 0.8:
+              reward = random.choice(review_rewards["great"])
+          elif avg_rate >= 0.5:
+              reward = random.choice(review_rewards["good"])
+          else:
+              reward = random.choice(review_rewards["normal"])
+
+          month_name = f"{today.year}年{today.month}月"
+
+          if is_midmonth:
+              title = f"📚 {month_name} - 月中回顾"
+          else:
+              title = f"📚 {month_name} - 月末回顾"
+
+          review_msg = f"""
+          {title}
+
+          📅 {month_start.strftime('%m-%d')} ~ {month_end.strftime('%m-%d')}
+
+          ╔═══════════════════════════════════════╗
+          ║           📈 本月进度                 ║
+          ╚═══════════════════════════════════════╝
+
+          📊 已记录天数：{days_recorded}天
+          📊 本月平均完成率：{int(avg_rate*100)}%
+
+          ╔═══════════════════════════════════════╗
+          ║           📝 周统计                   ║
+          ╚═══════════════════════════════════════╝
+
+          {chr(10).join(week_details) if week_details else "  本月暂无记录"}
+
+          ╔═══════════════════════════════════════╗
+          ║           🎁 本月奖励               ║
+          ╚═══════════════════════════════════════╝
+
+          {reward}
+
+          {'💪 后半月继续加油！' if is_midmonth else '💪 下月继续加油！'}
+          """
+
+          print(review_msg)
+
+          with open(os.environ.get('GITHUB_OUTPUT', '/dev/stdout'), 'a') as f:
+              f.write(f"review_message={json.dumps(review_msg)}\n")
+              f.write(f"avg_rate={avg_rate}\n")
+          EOF
+
+      - name: Send monthly review to ServerChan
+        if: env.SERVERCHAN_KEY != ''
+        run: |
+          curl -X POST "https://sctapi.ftqq.com/${{ secrets.SERVERCHAN_KEY }}.send" \
+            -H "Content-Type: application/json" \
+            -d '{
+              "title": "📚 本月学习回顾",
+              "desp": "${{ steps.review.outputs.review_message }}"
+            }'
+
+      - name: Send monthly review to Email
+        if: env.EMAIL_ENABLED == 'true'
+        run: |
+          echo "${{ steps.review.outputs.review_message }}" | mail -s "📚 本月学习回顾" ${{ secrets.EMAIL_TO }}
+
+  monthly-summary:
+    # 每月1号汇总前一个月
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Generate monthly summary
+        id: summary
+        run: |
+          python3 << 'EOF'
+          import json
+          import os
+          import random
+          from datetime import datetime, timedelta
+          import calendar
+
+          summary_rewards = {
+              "excellent": [
+                  "🏆 完美的一个月！你太棒了！",
+                  "🌟 一个月的努力，铸就更好的自己！",
+                  "💯 超级优秀！通往成功的道路就在脚下！",
+                  "🎉 一个月的坚持，你是最强的！"
+              ],
+              "good": [
+                  "👏 很不错的一个月！继续保持！",
+                  "📈 每月进步一点点，一年就是飞跃！",
+                  "💪 稳定的进步，最可怕！",
+                  "🌱 积累的力量是惊人的！"
+              ],
+              "normal": [
+                  "📚 每月都是新的开始！",
+                  "💪 没关系，下月继续！",
+                  "🌈 重要的是你在路上！"
+              ]
+          }
+
+          today = datetime.now()
+
+          # 上个月范围
+          if today.month == 1:
+              last_month_year = today.year - 1
+              last_month = 12
+          else:
+              last_month_year = today.year
+              last_month = today.month - 1
+
+          month_start = datetime(last_month_year, last_month, 1)
+          _, last_day = calendar.monthrange(last_month_year, last_month)
+          month_end = datetime(last_month_year, last_month, last_day)
+
+          # 读取进度
+          progress_file = "docs/_progress.json"
+          month_data = {}
+          target_month = f"{last_month_year}-{last_month:02d}"
+
+          if os.path.exists(progress_file):
+              try:
+                  with open(progress_file, 'r', encoding='utf-8') as f:
+                      all_data = json.load(f)
+                      for date_str, record in all_data.items():
+                          if date_str.startswith(target_month):
+                              month_data[date_str] = record
+              except:
+                  pass
+
+          # 计算上月数据
+          total_rate = 0
+          days_recorded = 0
+          daily_details = []
+
+          weekday_names = ["周一", "周二", "周三", "周四", "周五", "周六", "周日"]
+
+          for date_str in sorted(month_data.keys()):
+              record = month_data[date_str]
+              rate = record.get('completion_rate', 0)
+              note = record.get('note', '')
+              total_rate += rate
+              days_recorded += 1
+              date = datetime.strptime(date_str, '%Y-%m-%d')
+              weekday = weekday_names[date.weekday()]
+              bar = "▓" * int(rate * 10) + "░" * (10 - int(rate * 10))
+              note_str = f" - {note}" if note else ""
+              daily_details.append(f"  {date.strftime('%m-%d')} {weekday}: {bar} {int(rate*100)}%{note_str}")
+
+          avg_rate = total_rate / days_recorded if days_recorded > 0 else 0
+
+          # 奖励
+          if avg_rate >= 0.8:
+              reward = random.choice(summary_rewards["excellent"])
+          elif avg_rate >= 0.5:
+              reward = random.choice(summary_rewards["good"])
+          else:
+              reward = random.choice(summary_rewards["normal"])
+
+          month_name = f"{last_month_year}年{last_month}月"
+
+          summary_msg = f"""
+          📊 {month_name}学习总结
+
+          📅 {month_start.strftime('%Y-%m-%d')} ~ {month_end.strftime('%Y-%m-%d')}
+
+          ╔═══════════════════════════════════════╗
+          ║           📈 上月数据                 ║
+          ╚═══════════════════════════════════════╝
+
+          📊 完成天数：{days_recorded}/{last_day}天
+          📊 月平均完成率：{int(avg_rate*100)}%
+
+          ╔═══════════════════════════════════════╗
+          ║           📝 每日详情                 ║
+          ╚═══════════════════════════════════════╝
+
+          {chr(10).join(daily_details) if daily_details else "  上月暂无记录"}
+
+          ╔═══════════════════════════════════════╗
+          ║           🎁 上月奖励                 ║
+          ╚═══════════════════════════════════════╝
+
+          {reward}
+
+          💪 新的一月，继续加油！
+          """
+
+          print(summary_msg)
+
+          with open(os.environ.get('GITHUB_OUTPUT', '/dev/stdout'), 'a') as f:
+              f.write(f"summary_message={json.dumps(summary_msg)}\n")
+              f.write(f"avg_rate={avg_rate}\n")
+          EOF
+
+      - name: Send monthly summary to ServerChan
+        if: env.SERVERCHAN_KEY != ''
+        run: |
+          curl -X POST "https://sctapi.ftqq.com/${{ secrets.SERVERCHAN_KEY }}.send" \
+            -H "Content-Type: application/json" \
+            -d '{
+              "title": "📊 上月学习总结",
+              "desp": "${{ steps.summary.outputs.summary_message }}"
+            }'
+
+      - name: Send monthly summary to Email
+        if: env.EMAIL_ENABLED == 'true'
+        run: |
+          echo "${{ steps.summary.outputs.summary_message }}" | mail -s "📊 上月学习总结" ${{ secrets.EMAIL_TO }}

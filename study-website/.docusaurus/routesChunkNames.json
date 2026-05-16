@@ -1,0 +1,112 @@
+{
+  "/__docusaurus/debug-5ff": {
+    "__comp": "__comp---theme-debug-config-23-a-2ff",
+    "__context": {
+      "plugin": "plugin---docusaurus-debugb-38-ad3"
+    }
+  },
+  "/__docusaurus/debug/config-5ba": {
+    "__comp": "__comp---theme-debug-config-23-a-2ff",
+    "__context": {
+      "plugin": "plugin---docusaurus-debugb-38-ad3"
+    }
+  },
+  "/__docusaurus/debug/content-a2b": {
+    "__comp": "__comp---theme-debug-contentba-8-ce7",
+    "__context": {
+      "plugin": "plugin---docusaurus-debugb-38-ad3"
+    },
+    "__props": "__props---docusaurus-debug-content-3-c-0-be2"
+  },
+  "/__docusaurus/debug/globalData-c3c": {
+    "__comp": "__comp---theme-debug-global-dataede-0fa",
+    "__context": {
+      "plugin": "plugin---docusaurus-debugb-38-ad3"
+    }
+  },
+  "/__docusaurus/debug/metadata-156": {
+    "__comp": "__comp---theme-debug-site-metadata-68-e-3d4",
+    "__context": {
+      "plugin": "plugin---docusaurus-debugb-38-ad3"
+    }
+  },
+  "/__docusaurus/debug/registry-88c": {
+    "__comp": "__comp---theme-debug-registry-679-501",
+    "__context": {
+      "plugin": "plugin---docusaurus-debugb-38-ad3"
+    }
+  },
+  "/__docusaurus/debug/routes-000": {
+    "__comp": "__comp---theme-debug-routes-946-699",
+    "__context": {
+      "plugin": "plugin---docusaurus-debugb-38-ad3"
+    }
+  },
+  "/progress-ce7": {
+    "__comp": "__comp---site-src-pages-progress-js-3-d-9-6e4",
+    "__context": {
+      "plugin": "plugin---progressa-74-1f6"
+    },
+    "config": "config---progress-5-e-9-a50"
+  },
+  "/docs-88d": {
+    "__comp": "__comp---theme-docs-root-5-e-9-0b6",
+    "__context": {
+      "plugin": "plugin---docsaba-d7c"
+    }
+  },
+  "/docs-482": {
+    "__comp": "__comp---theme-doc-version-roota-7-b-5de",
+    "__props": "__props---docs-005-788"
+  },
+  "/docs-293": {
+    "__comp": "__comp---theme-doc-roota-94-67a"
+  },
+  "/docs/advanced/intro-574": {
+    "__comp": "__comp---theme-doc-item-178-a40",
+    "content": "content---docs-advanced-intro-492-386"
+  },
+  "/docs/compiler/intro-615": {
+    "__comp": "__comp---theme-doc-item-178-a40",
+    "content": "content---docs-compiler-intro-518-6b1"
+  },
+  "/docs/intro-61d": {
+    "__comp": "__comp---theme-doc-item-178-a40",
+    "content": "content---docs-intro-0-e-3-be1"
+  },
+  "/docs/programming/cpp-core-c51": {
+    "__comp": "__comp---theme-doc-item-178-a40",
+    "content": "content---docs-programming-cpp-core-611-57b"
+  },
+  "/docs/programming/cpp-keywords-d25": {
+    "__comp": "__comp---theme-doc-item-178-a40",
+    "content": "content---docs-programming-cpp-keywordsb-3-c-8b1"
+  },
+  "/docs/programming/intro-cc6": {
+    "__comp": "__comp---theme-doc-item-178-a40",
+    "content": "content---docs-programming-intro-567-fd5"
+  },
+  "/docs/programming/python-class-e29": {
+    "__comp": "__comp---theme-doc-item-178-a40",
+    "content": "content---docs-programming-python-classb-23-117"
+  },
+  "/docs/programming/python-libraries-832": {
+    "__comp": "__comp---theme-doc-item-178-a40",
+    "content": "content---docs-programming-python-librariesc-74-a97"
+  },
+  "/docs/progress-423": {
+    "__comp": "__comp---theme-doc-item-178-a40",
+    "content": "content---docs-progress-548-a2d"
+  },
+  "/docs/projects/intro-e49": {
+    "__comp": "__comp---theme-doc-item-178-a40",
+    "content": "content---docs-projects-intro-6-a-6-ae0"
+  },
+  "/-2e1": {
+    "__comp": "__comp---site-src-pages-index-jsc-4-f-f99",
+    "__context": {
+      "plugin": "plugin---progressa-74-1f6"
+    },
+    "config": "config---progress-5-e-9-a50"
+  }
+}

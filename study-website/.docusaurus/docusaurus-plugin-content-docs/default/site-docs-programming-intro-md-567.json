@@ -1,0 +1,23 @@
+{
+  "id": "programming/intro",
+  "title": "第一阶段：编程语言",
+  "description": "本阶段主要学习C/C++和Python，为后续编译器开发打下坚实的编程基础。",
+  "source": "@site/docs/programming/intro.md",
+  "sourceDirName": "programming",
+  "slug": "/programming/intro",
+  "permalink": "/docs/programming/intro",
+  "draft": false,
+  "unlisted": false,
+  "tags": [],
+  "version": "current",
+  "frontMatter": {},
+  "sidebar": "tutorialSidebar",
+  "previous": {
+    "title": "首页",
+    "permalink": "/docs/intro"
+  },
+  "next": {
+    "title": "C++ 重要关键字详解",
+    "permalink": "/docs/programming/cpp-keywords"
+  }
+}

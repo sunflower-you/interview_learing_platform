@@ -1,0 +1,108 @@
+/* 定制样式 */
+:root {
+  --ifm-color-primary: #0969da;
+  --ifm-color-primary-dark: #085bc6;
+  --ifm-color-primary-darker: #0756b9;
+  --ifm-color-primary-darkest: #0647a0;
+  --ifm-color-primary-light: #0b7ae6;
+  --ifm-color-primary-lighter: #0c81ed;
+  --ifm-color-primary-lightest: #1e8ff5;
+  --ifm-code-font-size: 95%;
+  --ifm-navbar-height: 60px;
+}
+
+/* 进度条样式 */
+.progress-bar {
+  background: linear-gradient(90deg, var(--ifm-color-primary), #1e8ff5);
+  height: 8px;
+  border-radius: 4px;
+  margin: 10px 0;
+}
+
+/* 卡片样式 */
+.card {
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+}
+
+/* 代码块样式 */
+pre {
+  border-radius: 8px;
+}
+
+/* 表格样式 */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 16px 0;
+}
+
+th, td {
+  padding: 12px;
+  border: 1px solid var(--ifm-color-emphasis-200);
+  text-align: left;
+}
+
+th {
+  background: var(--ifm-color-emphasis-100);
+  font-weight: 600;
+}
+
+/* 警告框样式 */
+.alert {
+  border-radius: 8px;
+  padding: 16px;
+  margin: 16px 0;
+}
+
+.alert--info {
+  background: #e8f4fd;
+  border-left: 4px solid #0969da;
+}
+
+.alert--success {
+  background: #e8fdeb;
+  border-left: 4px solid #1a7f37;
+}
+
+.alert--warning {
+  background: #fff8c5;
+  border-left: 4px solid #9a6700;
+}
+
+/* Drawio 图表样式 */
+.dio-diagram {
+  text-align: center;
+  margin: 20px 0;
+}
+
+.dio-diagram img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+/* 学习进度表格 */
+.progress-table {
+  width: 100%;
+  margin: 20px 0;
+}
+
+.progress-table .completed {
+  color: #1a7f37;
+}
+
+.progress-table .in-progress {
+  color: #0969da;
+}
+
+.progress-table .pending {
+  color: var(--ifm-color-emphasis-50);
+}

@@ -1,0 +1,331 @@
+name: Yearly Summary & Review
+
+on:
+  # ========================================
+  # 年回顾：每年6月30号和12月31号
+  # 年汇总：每年1月1号汇总前一年
+  # ========================================
+  schedule:
+    - cron: '30 13 30 6 *'   # 每年6月30号 早上5:30
+    - cron: '30 13 31 12 *'  # 每年12月31号 早上5:30
+    - cron: '30 13 1 1 *'    # 每年1月1号 早上5:30
+
+  workflow_dispatch:
+
+jobs:
+  yearly-review:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Generate yearly review
+        id: review
+        run: |
+          python3 << 'EOF'
+          import json
+          import os
+          import random
+          from datetime import datetime, timedelta
+
+          review_rewards = {
+              "great": [
+                  "📚 半年多的努力，你已经在路上！",
+                  "💪 持续学习是最强的竞争力！",
+                  "🌟 积累的力量是惊人的！",
+                  "⭐️ 你是最棒的！"
+              ],
+              "good": [
+                  "📈 稳步前进就是最好的状态！",
+                  "💪 保持节奏，继续加油！",
+                  "🌱 每天进步一点点！"
+              ],
+              "normal": [
+                  "💪 回顾是为了更好地前进！",
+                  "📚 重要的是你在路上！",
+                  "🌈 每一步都算数！"
+              ]
+          }
+
+          today = datetime.now()
+          year = today.year
+          month = today.month
+
+          # 判断是年中还是年末
+          is_midyear = month == 6 and today.day >= 28
+          is_yearend = month == 12 and today.day >= 28
+
+          # 当年范围
+          year_start = datetime(year, 1, 1)
+          year_end = datetime(year, 12, 31)
+
+          # 读取进度
+          progress_file = "docs/_progress.json"
+          year_data = {}
+
+          if os.path.exists(progress_file):
+              try:
+                  with open(progress_file, 'r', encoding='utf-8') as f:
+                      all_data = json.load(f)
+                      for date_str, record in all_data.items():
+                          if date_str.startswith(str(year)):
+                              year_data[date_str] = record
+              except:
+                  pass
+
+          # 计算本年数据
+          total_rate = 0
+          days_recorded = 0
+
+          for date_str, record in year_data.items():
+              total_rate += record.get('completion_rate', 0)
+              days_recorded += 1
+
+          avg_rate = total_rate / days_recorded if days_recorded > 0 else 0
+
+          # 生成月度统计
+          month_stats = {}
+          for date_str, record in year_data.items():
+              date = datetime.strptime(date_str, '%Y-%m-%d')
+              m = date.month
+              if m not in month_stats:
+                  month_stats[m] = {'total': 0, 'count': 0}
+              month_stats[m]['total'] += record.get('completion_rate', 0)
+              month_stats[m]['count'] += 1
+
+          month_details = []
+          month_names = ["1月", "2月", "3月", "4月", "5月", "6月", "7月", "8月", "9月", "10月", "11月", "12月"]
+
+          for m in sorted(month_stats.keys()):
+              data = month_stats[m]
+              avg = data['total'] / data['count'] if data['count'] > 0 else 0
+              bar = "▓" * int(avg * 10) + "░" * (10 - int(avg * 10))
+              month_details.append(f"  {month_names[m-1]}: {bar} {int(avg*100)}% ({data['count']}天)")
+
+          # 奖励
+          if avg_rate >= 0.8:
+              reward = random.choice(review_rewards["great"])
+          elif avg_rate >= 0.5:
+              reward = random.choice(review_rewards["good"])
+          else:
+              reward = random.choice(review_rewards["normal"])
+
+          if is_midyear:
+              title = f"📚 {year}年 - 年中回顾"
+          else:
+              title = f"📚 {year}年 - 年末回顾"
+
+          review_msg = f"""
+          {title}
+
+          📅 {year_start.strftime('%Y-%m-%d')} ~ {year_end.strftime('%Y-%m-%d')}
+
+          ╔═══════════════════════════════════════╗
+          ║           📈 本年进度                 ║
+          ╚═══════════════════════════════════════╝
+
+          📊 已记录天数：{days_recorded}天
+          📊 本年平均完成率：{int(avg_rate*100)}%
+
+          ╔═══════════════════════════════════════╗
+          ║           📝 月度统计                 ║
+          ╚═══════════════════════════════════════╝
+
+          {chr(10).join(month_details) if month_details else "  本年暂无记录"}
+
+          ╔═══════════════════════════════════════╗
+          ║           🎁 本年奖励                 ║
+          ╚═══════════════════════════════════════╝
+
+          {reward}
+
+          {'💪 后半年继续加油！' if is_midyear else '💪 明年继续加油！'}
+          """
+
+          print(review_msg)
+
+          with open(os.environ.get('GITHUB_OUTPUT', '/dev/stdout'), 'a') as f:
+              f.write(f"review_message={json.dumps(review_msg)}\n")
+              f.write(f"avg_rate={avg_rate}\n")
+          EOF
+
+      - name: Send yearly review to ServerChan
+        if: env.SERVERCHAN_KEY != ''
+        run: |
+          curl -X POST "https://sctapi.ftqq.com/${{ secrets.SERVERCHAN_KEY }}.send" \
+            -H "Content-Type: application/json" \
+            -d '{
+              "title": "📚 本年学习回顾",
+              "desp": "${{ steps.review.outputs.review_message }}"
+            }'
+
+      - name: Send yearly review to Email
+        if: env.EMAIL_ENABLED == 'true'
+        run: |
+          echo "${{ steps.review.outputs.review_message }}" | mail -s "📚 本年学习回顾" ${{ secrets.EMAIL_TO }}
+
+  yearly-summary:
+    # 每年1月1号汇总前一年
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Generate yearly summary
+        id: summary
+        run: |
+          python3 << 'EOF'
+          import json
+          import os
+          import random
+          from datetime import datetime, timedelta
+          import calendar
+
+          summary_rewards = {
+              "excellent": [
+                  "🏆 完美的一年！你太棒了！",
+                  "🌟 一年的努力，铸就更好的自己！",
+                  "💯 超级优秀！通往成功的道路就在脚下！",
+                  "🎉 一年的坚持，你是最强的！",
+                  "⭐️ 一年的积累，你已经超越了自己！"
+              ],
+              "good": [
+                  "👏 很不错的一年！继续保持！",
+                  "📈 每年进步一点点，几年就是飞跃！",
+                  "💪 稳定的进步，最可怕！",
+                  "🌱 积累的力量是惊人的！"
+              ],
+              "normal": [
+                  "📚 每年都是新的开始！",
+                  "💪 没关系，明年继续！",
+                  "🌈 重要的是你在路上！"
+              ]
+          }
+
+          today = datetime.now()
+
+          # 去年范围
+          last_year = today.year - 1
+          year_start = datetime(last_year, 1, 1)
+          year_end = datetime(last_year, 12, 31)
+
+          # 读取进度
+          progress_file = "docs/_progress.json"
+          year_data = {}
+
+          if os.path.exists(progress_file):
+              try:
+                  with open(progress_file, 'r', encoding='utf-8') as f:
+                      all_data = json.load(f)
+                      for date_str, record in all_data.items():
+                          if date_str.startswith(str(last_year)):
+                              year_data[date_str] = record
+              except:
+                  pass
+
+          # 计算去年数据
+          total_rate = 0
+          days_recorded = 0
+          month_stats = {}
+          weekday_names = ["周一", "周二", "周三", "周四", "周五", "周六", "周日"]
+
+          for date_str, record in year_data.items():
+              rate = record.get('completion_rate', 0)
+              total_rate += rate
+              days_recorded += 1
+
+              date = datetime.strptime(date_str, '%Y-%m-%d')
+              m = date.month
+
+              if m not in month_stats:
+                  month_stats[m] = {'total': 0, 'count': 0}
+              month_stats[m]['total'] += rate
+              month_stats[m]['count'] += 1
+
+          avg_rate = total_rate / days_recorded if days_recorded > 0 else 0
+
+          # 月度详情
+          month_details = []
+          month_names = ["1月", "2月", "3月", "4月", "5月", "6月", "7月", "8月", "9月", "10月", "11月", "12月"]
+
+          for m in sorted(month_stats.keys()):
+              data = month_stats[m]
+              avg = data['total'] / data['count'] if data['count'] > 0 else 0
+              bar = "▓" * int(avg * 10) + "░" * (10 - int(avg * 10))
+              note = year_data.get(f"{last_year}-{m:02d}-01", {}).get('note', '')
+              note_str = f" - {note}" if note else ""
+              month_details.append(f"  {month_names[m-1]}: {bar} {int(avg*100)}% ({data['count']}天){note_str}")
+
+          # 奖励
+          if avg_rate >= 0.8:
+              reward = random.choice(summary_rewards["excellent"])
+          elif avg_rate >= 0.5:
+              reward = random.choice(summary_rewards["good"])
+          else:
+              reward = random.choice(summary_rewards["normal"])
+
+          summary_msg = f"""
+          📊 {last_year}年学习总结
+
+          📅 {year_start.strftime('%Y-%m-%d')} ~ {year_end.strftime('%Y-%m-%d')}
+
+          ╔═══════════════════════════════════════╗
+          ║           📈 上年数据                 ║
+          ╚═══════════════════════════════════════╝
+
+          📊 完成天数：{days_recorded}/365天
+          📊 年平均完成率：{int(avg_rate*100)}%
+
+          ╔═══════════════════════════════════════╗
+          ║           📝 月度详情                 ║
+          ╚═══════════════════════════════════════╝
+
+          {chr(10).join(month_details) if month_details else "  上年暂无记录"}
+
+          ╔═══════════════════════════════════════╗
+          ║           🎁 上年奖励                 ║
+          ╚═══════════════════════════════════════╝
+
+          {reward}
+
+          ╔═══════════════════════════════════════╗
+          ║           💪 新年展望                 ║
+          ╚═══════════════════════════════════════╝
+
+          新的一年，继续在GPU编译器学习的道路上前进！
+          期待明年此时，你已经完成所有阶段的学习！
+
+          💪 {today.year}年继续加油！
+          """
+
+          print(summary_msg)
+
+          with open(os.environ.get('GITHUB_OUTPUT', '/dev/stdout'), 'a') as f:
+              f.write(f"summary_message={json.dumps(summary_msg)}\n")
+              f.write(f"avg_rate={avg_rate}\n")
+          EOF
+
+      - name: Send yearly summary to ServerChan
+        if: env.SERVERCHAN_KEY != ''
+        run: |
+          curl -X POST "https://sctapi.ftqq.com/${{ secrets.SERVERCHAN_KEY }}.send" \
+            -H "Content-Type: application/json" \
+            -d '{
+              "title": "📊 上年学习总结",
+              "desp": "${{ steps.summary.outputs.summary_message }}"
+            }'
+
+      - name: Send yearly summary to Email
+        if: env.EMAIL_ENABLED == 'true'
+        run: |
+          echo "${{ steps.summary.outputs.summary_message }}" | mail -s "📊 上年学习总结" ${{ secrets.EMAIL_TO }}

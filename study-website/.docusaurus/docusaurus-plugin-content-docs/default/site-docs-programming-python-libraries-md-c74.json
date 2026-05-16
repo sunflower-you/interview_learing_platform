@@ -1,0 +1,23 @@
+{
+  "id": "programming/python-libraries",
+  "title": "Python 重要库",
+  "description": "collections - 容器数据类型",
+  "source": "@site/docs/programming/python-libraries.md",
+  "sourceDirName": "programming",
+  "slug": "/programming/python-libraries",
+  "permalink": "/docs/programming/python-libraries",
+  "draft": false,
+  "unlisted": false,
+  "tags": [],
+  "version": "current",
+  "frontMatter": {},
+  "sidebar": "tutorialSidebar",
+  "previous": {
+    "title": "Python 类与对象",
+    "permalink": "/docs/programming/python-class"
+  },
+  "next": {
+    "title": "第二阶段：编译器理论",
+    "permalink": "/docs/compiler/intro"
+  }
+}

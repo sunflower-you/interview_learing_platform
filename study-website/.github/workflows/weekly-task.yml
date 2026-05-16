@@ -1,0 +1,305 @@
+name: Weekly Summary & Review
+
+on:
+  # ========================================
+  # 周回顾：周三和周日（周内第3天和最后一天）
+  # ========================================
+  schedule:
+    - cron: '30 13 * * 3'  # 周三 早上5:30 北京时间
+    - cron: '30 13 * * 0'  # 周日 早上5:30 北京时间
+
+  workflow_dispatch:
+
+jobs:
+  weekly-review:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Generate weekly review
+        id: review
+        run: |
+          python3 << 'EOF'
+          import json
+          import os
+          import random
+          from datetime import datetime, timedelta
+
+          # 奖励语录
+          review_rewards = {
+              "great": [
+                  "📚 学无止境，你正在通往成功的路上！",
+                  "💪 每周的积累，终将成就非凡的你！",
+                  "🌟 持续学习是最强的竞争力！",
+                  "⭐️ 每一周都是成长的印记！"
+              ],
+              "good": [
+                  "📈 进步一点点，也是进步！",
+                  "💪 保持这个节奏，你会越来越强！",
+                  "🌱 种一棵树最好的时间是十年前，其次是现在！"
+              ],
+              "normal": [
+                  "💪 回顾是为了更好地前进！",
+                  "📚 学习是终身的旅程！",
+                  "🌈 每一步都算数！"
+              ]
+          }
+
+          today = datetime.now()
+          weekday = today.weekday()  # 0=周一, 6=周日
+
+          # 判断是周中回顾（周三）还是周末回顾（周日）
+          is_midweek = weekday == 2  # 周三
+          is_weekend = weekday == 6  # 周日
+
+          # 计算本周范围
+          week_start = today - timedelta(days=weekday)
+          week_end = week_start + timedelta(days=6)
+
+          # 读取进度
+          progress_file = "docs/_progress.json"
+          week_data = {}
+
+          if os.path.exists(progress_file):
+              try:
+                  with open(progress_file, 'r', encoding='utf-8') as f:
+                      all_data = json.load(f)
+                      for i in range(7):
+                          day = week_start + timedelta(days=i)
+                          date_str = day.strftime("%Y-%m-%d")
+                          if date_str in all_data:
+                              week_data[date_str] = all_data[date_str]
+              except:
+                  pass
+
+          # 计算本周数据
+          total_rate = 0
+          days_recorded = 0
+          daily_details = []
+
+          day_names = ["周一", "周二", "周三", "周四", "周五", "周六", "周日"]
+
+          for i in range(7):
+              day = week_start + timedelta(days=i)
+              date_str = day.strftime("%Y-%m-%d")
+              if date_str in week_data:
+                  rate = week_data[date_str]['completion_rate']
+                  note = week_data[date_str].get('note', '')
+                  total_rate += rate
+                  days_recorded += 1
+                  bar = "▓" * int(rate * 10) + "░" * (10 - int(rate * 10))
+                  daily_details.append(f"  {day.strftime('%m-%d')} {day_names[i]}: {bar} {int(rate*100)}% {note}")
+
+          avg_rate = total_rate / days_recorded if days_recorded > 0 else 0
+
+          # 生成消息
+          if is_midweek:
+              title = "📚 本周学习进度 - 中期回顾"
+              intro = f"""
+              📅 本周进度 ({week_start.strftime('%m-%d')} ~ {week_end.strftime('%m-%d')})
+
+              📊 当前进度：{int(avg_rate*100)}% ({days_recorded}天已记录)
+              """
+          else:
+              title = "📊 本周学习总结 - 周回顾"
+              intro = f"""
+              📅 本周总结 ({week_start.strftime('%m-%d')} ~ {week_end.strftime('%m-%d')})
+
+              📊 本周平均完成率：{int(avg_rate*100)}% ({days_recorded}天)
+              """
+
+          # 根据完成情况选择奖励
+          if avg_rate >= 0.8:
+              reward = random.choice(review_rewards["great"])
+          elif avg_rate >= 0.5:
+              reward = random.choice(review_rewards["good"])
+          else:
+              reward = random.choice(review_rewards["normal"])
+
+          review_msg = f"""
+          {title}
+
+          {intro}
+
+          ╔═══════════════════════════════════════╗
+          ║           📝 每日详情                 ║
+          ╚═══════════════════════════════════════╝
+
+          {chr(10).join(daily_details) if daily_details else "  本周暂无记录"}
+
+          ╔═══════════════════════════════════════╗
+          ║           🎁 本周奖励                 ║
+          ╚═══════════════════════════════════════╝
+
+          {reward}
+
+          {'💪 后半周继续加油！' if is_midweek else '💪 下周继续加油！'}
+          """
+
+          print(review_msg)
+
+          with open(os.environ.get('GITHUB_OUTPUT', '/dev/stdout'), 'a') as f:
+              f.write(f"review_message={json.dumps(review_msg)}\n")
+              f.write(f"avg_rate={avg_rate}\n")
+              f.write(f"days_recorded={days_recorded}\n")
+          EOF
+
+      - name: Send weekly review to ServerChan
+        if: env.SERVERCHAN_KEY != ''
+        run: |
+          curl -X POST "https://sctapi.ftqq.com/${{ secrets.SERVERCHAN_KEY }}.send" \
+            -H "Content-Type: application/json" \
+            -d '{
+              "title": "📚 本周学习回顾",
+              "desp": "${{ steps.review.outputs.review_message }}"
+            }'
+
+      - name: Send weekly review to Email
+        if: env.EMAIL_ENABLED == 'true'
+        run: |
+          echo "${{ steps.review.outputs.review_message }}" | mail -s "📚 本周学习回顾" ${{ secrets.EMAIL_TO }}
+
+  weekly-summary:
+    # 每周一汇总上周
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Generate weekly summary
+        id: summary
+        run: |
+          python3 << 'EOF'
+          import json
+          import os
+          import random
+          from datetime import datetime, timedelta
+
+          summary_rewards = {
+              "excellent": [
+                  "🏆 完美的一周！你是最棒的！",
+                  "🌟 超级优秀！努力不会被辜负！",
+                  "💯 满分表现！通往成功的道路就在脚下！",
+                  "🎉 一周的努力，铸就更好的自己！"
+              ],
+              "good": [
+                  "👏 很不错的一周！继续保持！",
+                  "📈 每周进步一点点，一年就是飞跃！",
+                  "💪 稳定的进步，最可怕！",
+                  "🌱 积累的力量是惊人的！"
+              ],
+              "normal": [
+                  "📚 每周都是新的开始！",
+                  "💪 没关系，下周继续！",
+                  "🌈 重要的是你在路上！"
+              ]
+          }
+
+          today = datetime.now()
+          weekday = today.weekday()
+
+          # 上周范围
+          last_week_end = today - timedelta(days=weekday + 1)
+          last_week_start = last_week_end - timedelta(days=6)
+
+          # 读取进度
+          progress_file = "docs/_progress.json"
+          week_data = {}
+
+          if os.path.exists(progress_file):
+              try:
+                  with open(progress_file, 'r', encoding='utf-8') as f:
+                      all_data = json.load(f)
+                      for i in range(7):
+                          day = last_week_start + timedelta(days=i)
+                          date_str = day.strftime("%Y-%m-%d")
+                          if date_str in all_data:
+                              week_data[date_str] = all_data[date_str]
+              except:
+                  pass
+
+          total_rate = 0
+          days_recorded = 0
+          daily_details = []
+          day_names = ["周一", "周二", "周三", "周四", "周五", "周六", "周日"]
+
+          for i in range(7):
+              day = last_week_start + timedelta(days=i)
+              date_str = day.strftime("%Y-%m-%d")
+              if date_str in week_data:
+                  rate = week_data[date_str]['completion_rate']
+                  note = week_data[date_str].get('note', '')
+                  total_rate += rate
+                  days_recorded += 1
+                  bar = "▓" * int(rate * 10) + "░" * (10 - int(rate * 10))
+                  note_str = f" - {note}" if note else ""
+                  daily_details.append(f"  {day.strftime('%m-%d')} {day_names[i]}: {bar} {int(rate*100)}%{note_str}")
+
+          avg_rate = total_rate / days_recorded if days_recorded > 0 else 0
+
+          if avg_rate >= 0.8:
+              reward = random.choice(summary_rewards["excellent"])
+          elif avg_rate >= 0.5:
+              reward = random.choice(summary_rewards["good"])
+          else:
+              reward = random.choice(summary_rewards["normal"])
+
+          summary_msg = f"""
+          📊 上周学习总结
+
+          📅 {last_week_start.strftime('%Y-%m-%d')} ~ {last_week_end.strftime('%Y-%m-%d')}
+
+          ╔═══════════════════════════════════════╗
+          ║           📈 上周数据                 ║
+          ╚═══════════════════════════════════════╝
+
+          📊 完成天数：{days_recorded}/7 天
+          📊 平均完成率：{int(avg_rate*100)}%
+
+          ╔═══════════════════════════════════════╗
+          ║           📝 每日详情                 ║
+          ╚═══════════════════════════════════════╝
+
+          {chr(10).join(daily_details) if daily_details else "  上周暂无记录"}
+
+          ╔═══════════════════════════════════════╗
+          ║           🎁 上周奖励                 ║
+          ╚═══════════════════════════════════════╝
+
+          {reward}
+
+          💪 新的一周，继续加油！
+          """
+
+          print(summary_msg)
+
+          with open(os.environ.get('GITHUB_OUTPUT', '/dev/stdout'), 'a') as f:
+              f.write(f"summary_message={json.dumps(summary_msg)}\n")
+              f.write(f"avg_rate={avg_rate}\n")
+          EOF
+
+      - name: Send weekly summary to ServerChan
+        if: env.SERVERCHAN_KEY != ''
+        run: |
+          curl -X POST "https://sctapi.ftqq.com/${{ secrets.SERVERCHAN_KEY }}.send" \
+            -H "Content-Type: application/json" \
+            -d '{
+              "title": "📊 上周学习总结",
+              "desp": "${{ steps.summary.outputs.summary_message }}"
+            }'
+
+      - name: Send weekly summary to Email
+        if: env.EMAIL_ENABLED == 'true'
+        run: |
+          echo "${{ steps.summary.outputs.summary_message }}" | mail -s "📊 上周学习总结" ${{ secrets.EMAIL_TO }}

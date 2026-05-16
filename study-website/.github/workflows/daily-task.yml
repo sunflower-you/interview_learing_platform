@@ -1,0 +1,126 @@
+name: Daily Study Task & Progress
+
+on:
+  # ========================================
+  # 每日任务（早上5:30）
+  # ========================================
+  schedule:
+    - cron: '30 13 * * *'  # 早上5:30 北京时间
+
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'Mode: morning or evening'
+        required: false
+        default: 'morning'
+
+jobs:
+  morning-task:
+    # 早上任务 - 每天5:30触发
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Generate morning task list
+        id: task
+        run: |
+          python3 << 'EOF'
+          import json
+          import os
+          from datetime import datetime
+
+          today = datetime.now()
+          weekday = today.weekday()
+
+          tasks = {
+              0: [
+                  "C++: 复习static/virtual/delete关键字",
+                  "Python: 练习类与继承",
+                  "复习: 完成上周学习笔记整理"
+              ],
+              1: [
+                  "C++: 学习move语义与完美转发",
+                  "Python: 掌握装饰器高级用法",
+                  "实践: 编写一个简单的回调函数示例"
+              ],
+              2: [
+                  "C++: 深入理解智能指针",
+                  "Python: 学习contextlib上下文管理器",
+                  "项目: 整理第一阶段代码示例"
+              ],
+              3: [
+                  "C++: STL容器深入学习",
+                  "Python: 掌握collections库",
+                  "实践: 实现一个简单的内存分配器"
+              ],
+              4: [
+                  "C++: 线程与并发基础",
+                  "Python: 常用第三方库学习",
+                  "复习: 本周学习内容总结"
+              ],
+              5: [
+                  "实战项目: 完成一个完整的小项目",
+                  "复习: 整理本周学习笔记",
+                  "预习: 预览下一阶段内容"
+              ],
+              6: [
+                  "休息/复盘: 回顾本周学习内容",
+                  "预习: 了解LLVM/MLIR基础",
+                  "规划: 制定下周学习计划"
+              ]
+          }
+
+          day_names = ["周一", "周二", "周三", "周四", "周五", "周六", "周日"]
+          day_name = day_names[weekday]
+          task_list = tasks[weekday]
+
+          task_msg = f"""
+          ☀️ 早上好！新的一天开始啦～
+
+          📅 日期：{today.strftime('%Y-%m-%d')} {day_name}
+          📚 第一阶段：编程语言 (C/C++ & Python)
+
+          ╔═══════════════════════════════════════╗
+          ║           📋 今日任务清单              ║
+          ╚═══════════════════════════════════════╝
+
+          {chr(10).join([f'  ✅ {i+1}. {task}' for i, task in enumerate(task_list)])}
+
+          ╔═══════════════════════════════════════╗
+          ║           💡 温馨提示                  ║
+          ╚═══════════════════════════════════════╝
+
+          • 建议按顺序完成，遇到问题可以查看文档
+          • 使用 python progress_tracker.py --today 查看任务
+          • 完成后使用 python progress_tracker.py --today --tasks "1,2,3" 记录
+
+          🚀 加油！今日事今日毕！
+          """
+
+          print(task_msg)
+
+          with open(os.environ.get('GITHUB_OUTPUT', '/dev/stdout'), 'a') as f:
+              f.write(f"task_message={json.dumps(task_msg)}\n")
+              f.write(f"day_name={day_name}\n")
+          EOF
+
+      - name: Send morning task to ServerChan
+        if: env.SERVERCHAN_KEY != ''
+        run: |
+          curl -X POST "https://sctapi.ftqq.com/${{ secrets.SERVERCHAN_KEY }}.send" \
+            -H "Content-Type: application/json" \
+            -d '{
+              "title": "☀️ 今日学习任务清单",
+              "desp": "${{ steps.task.outputs.task_message }}"
+            }'
+
+      - name: Send morning task to Email
+        if: env.EMAIL_ENABLED == 'true'
+        run: |
+          echo "${{ steps.task.outputs.task_message }}" | mail -s "☀️ 今日学习任务清单" ${{ secrets.EMAIL_TO }}

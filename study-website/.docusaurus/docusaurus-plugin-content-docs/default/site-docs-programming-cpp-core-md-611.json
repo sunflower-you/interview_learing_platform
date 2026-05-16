@@ -1,0 +1,23 @@
+{
+  "id": "programming/cpp-core",
+  "title": "C++ 核心技能",
+  "description": "Move 语义详解",
+  "source": "@site/docs/programming/cpp-core.md",
+  "sourceDirName": "programming",
+  "slug": "/programming/cpp-core",
+  "permalink": "/docs/programming/cpp-core",
+  "draft": false,
+  "unlisted": false,
+  "tags": [],
+  "version": "current",
+  "frontMatter": {},
+  "sidebar": "tutorialSidebar",
+  "previous": {
+    "title": "C++ 重要关键字详解",
+    "permalink": "/docs/programming/cpp-keywords"
+  },
+  "next": {
+    "title": "Python 类与对象",
+    "permalink": "/docs/programming/python-class"
+  }
+}

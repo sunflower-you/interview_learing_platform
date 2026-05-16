@@ -1,0 +1,23 @@
+{
+  "id": "projects/intro",
+  "title": "第三阶段：开源项目",
+  "description": "本阶段主要学习主流AI编译器开源项目，包括Triton、vLLM、SGLang等。",
+  "source": "@site/docs/projects/intro.md",
+  "sourceDirName": "projects",
+  "slug": "/projects/intro",
+  "permalink": "/docs/projects/intro",
+  "draft": false,
+  "unlisted": false,
+  "tags": [],
+  "version": "current",
+  "frontMatter": {},
+  "sidebar": "tutorialSidebar",
+  "previous": {
+    "title": "第二阶段：编译器理论",
+    "permalink": "/docs/compiler/intro"
+  },
+  "next": {
+    "title": "第四阶段：专项技能",
+    "permalink": "/docs/advanced/intro"
+  }
+}

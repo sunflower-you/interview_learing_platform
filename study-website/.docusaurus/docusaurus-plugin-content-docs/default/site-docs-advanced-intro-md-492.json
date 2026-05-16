@@ -1,0 +1,19 @@
+{
+  "id": "advanced/intro",
+  "title": "第四阶段：专项技能",
+  "description": "本阶段主要学习GPU硬件架构、深度学习框架后端开发、性能分析与优化等专项技能。",
+  "source": "@site/docs/advanced/intro.md",
+  "sourceDirName": "advanced",
+  "slug": "/advanced/intro",
+  "permalink": "/docs/advanced/intro",
+  "draft": false,
+  "unlisted": false,
+  "tags": [],
+  "version": "current",
+  "frontMatter": {},
+  "sidebar": "tutorialSidebar",
+  "previous": {
+    "title": "第三阶段：开源项目",
+    "permalink": "/docs/projects/intro"
+  }
+}

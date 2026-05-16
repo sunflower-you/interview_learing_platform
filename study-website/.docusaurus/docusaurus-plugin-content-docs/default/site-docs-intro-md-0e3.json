@@ -1,0 +1,19 @@
+{
+  "id": "intro",
+  "title": "GPU编译器工程师学习路线",
+  "description": "欢迎来到GPU编译器工程师学习路线网站！本项目旨在帮助有志于从事GPU/NPU/TPU编译器开发的工程师提供系统化的学习路径。",
+  "source": "@site/docs/intro.md",
+  "sourceDirName": ".",
+  "slug": "/intro",
+  "permalink": "/docs/intro",
+  "draft": false,
+  "unlisted": false,
+  "tags": [],
+  "version": "current",
+  "frontMatter": {},
+  "sidebar": "tutorialSidebar",
+  "next": {
+    "title": "第一阶段：编程语言",
+    "permalink": "/docs/programming/intro"
+  }
+}

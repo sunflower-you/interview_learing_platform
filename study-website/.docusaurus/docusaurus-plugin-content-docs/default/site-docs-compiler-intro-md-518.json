@@ -1,0 +1,23 @@
+{
+  "id": "compiler/intro",
+  "title": "第二阶段：编译器理论",
+  "description": "本阶段主要学习LLVM和MLIR，为后续AI编译器开发打下坚实基础。",
+  "source": "@site/docs/compiler/intro.md",
+  "sourceDirName": "compiler",
+  "slug": "/compiler/intro",
+  "permalink": "/docs/compiler/intro",
+  "draft": false,
+  "unlisted": false,
+  "tags": [],
+  "version": "current",
+  "frontMatter": {},
+  "sidebar": "tutorialSidebar",
+  "previous": {
+    "title": "Python 重要库",
+    "permalink": "/docs/programming/python-libraries"
+  },
+  "next": {
+    "title": "第三阶段：开源项目",
+    "permalink": "/docs/projects/intro"
+  }
+}

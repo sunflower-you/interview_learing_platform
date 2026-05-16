@@ -1,0 +1,77 @@
+{
+  "docusaurus-plugin-content-docs": {
+    "default": {
+      "path": "/docs",
+      "versions": [
+        {
+          "name": "current",
+          "label": "Next",
+          "isLast": true,
+          "path": "/docs",
+          "mainDocId": "intro",
+          "docs": [
+            {
+              "id": "advanced/intro",
+              "path": "/docs/advanced/intro",
+              "sidebar": "tutorialSidebar"
+            },
+            {
+              "id": "compiler/intro",
+              "path": "/docs/compiler/intro",
+              "sidebar": "tutorialSidebar"
+            },
+            {
+              "id": "intro",
+              "path": "/docs/intro",
+              "sidebar": "tutorialSidebar"
+            },
+            {
+              "id": "programming/cpp-core",
+              "path": "/docs/programming/cpp-core",
+              "sidebar": "tutorialSidebar"
+            },
+            {
+              "id": "programming/cpp-keywords",
+              "path": "/docs/programming/cpp-keywords",
+              "sidebar": "tutorialSidebar"
+            },
+            {
+              "id": "programming/intro",
+              "path": "/docs/programming/intro",
+              "sidebar": "tutorialSidebar"
+            },
+            {
+              "id": "programming/python-class",
+              "path": "/docs/programming/python-class",
+              "sidebar": "tutorialSidebar"
+            },
+            {
+              "id": "programming/python-libraries",
+              "path": "/docs/programming/python-libraries",
+              "sidebar": "tutorialSidebar"
+            },
+            {
+              "id": "progress",
+              "path": "/docs/progress"
+            },
+            {
+              "id": "projects/intro",
+              "path": "/docs/projects/intro",
+              "sidebar": "tutorialSidebar"
+            }
+          ],
+          "draftIds": [],
+          "sidebars": {
+            "tutorialSidebar": {
+              "link": {
+                "path": "/docs/intro",
+                "label": "首页"
+              }
+            }
+          }
+        }
+      ],
+      "breadcrumbs": true
+    }
+  }
+}
